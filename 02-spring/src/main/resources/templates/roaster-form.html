@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:with="title=${roaster.id == null ? 'Новый обжарщик' : 'Редактирование обжарщика'}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}"></title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+<nav th:replace="~{navigation :: menu}"></nav>
+<main>
+    <h1 th:text="${title}"></h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <form method="post" th:action="@{/roasters}" th:object="${roaster}">
+        <input type="hidden" name="action" value="save">
+        <input type="hidden" th:if="${roaster.id != null}" th:field="*{id}">
+        <p class="field">
+            <label for="name">Название</label>
+            <input type="text" th:field="*{name}" required maxlength="120">
+        </p>
+        <p class="field">
+            <label for="city">Город</label>
+            <input type="text" th:field="*{city}" required maxlength="120">
+        </p>
+        <p class="field">
+            <label for="country">Страна</label>
+            <input type="text" th:field="*{country}" required maxlength="120">
+        </p>
+        <p class="field">
+            <label for="foundedYear">Год основания</label>
+            <input type="number" th:field="*{foundedYear}" min="1" max="9999" required>
+        </p>
+        <button type="submit">Сохранить</button>
+        <a th:href="@{/roasters}">Отмена</a>
+    </form>
+</main>
+</body>
+</html>

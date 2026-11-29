@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:with="title=${coffeeSort.id == null ? 'Новый сорт кофе' : 'Редактирование сорта кофе'}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}"></title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+<nav th:replace="~{navigation :: menu}"></nav>
+<main>
+    <h1 th:text="${title}"></h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(roasters)}">
+        Сначала <a th:href="@{/roasters(action='add')}">добавьте обжарщика</a>.
+    </p>
+    <form method="post" th:unless="${#lists.isEmpty(roasters)}" th:action="@{/coffee-sorts}"
+          th:object="${coffeeSort}">
+        <input type="hidden" name="action" value="save">
+        <input type="hidden" th:if="${coffeeSort.id != null}" th:field="*{id}">
+        <p class="field">
+            <label for="name">Название</label>
+            <input type="text" th:field="*{name}" required maxlength="120">
+        </p>
+        <p class="field">
+            <label for="originRegion">Регион происхождения</label>
+            <input type="text" th:field="*{originRegion}" required maxlength="120">
+        </p>
+        <p class="field">
+            <label for="roastLevel">Степень обжарки</label>
+            <select th:field="*{roastLevel}" required>
+                <option value="">Выберите степень обжарки</option>
+                <option th:each="level : ${roastLevels}" th:value="${level.name()}" th:text="${level.label}"></option>
+            </select>
+        </p>
+        <p class="field">
+            <label for="price">Цена</label>
+            <input type="number" th:field="*{price}" min="0" max="99999999.99" step="0.01" required>
+        </p>
+        <p class="field">
+            <label for="stock">Остаток, пачек</label>
+            <input type="number" th:field="*{stock}" min="0" max="2147483647" required>
+        </p>
+        <p class="field">
+            <label for="roasterId">Обжарщик</label>
+            <select id="roasterId" name="roasterId" required>
+                <option value="">Выберите обжарщика</option>
+                <option th:each="roaster : ${roasters}" th:value="${roaster.id}" th:text="${roaster.name}"
+                        th:selected="${roaster.id.toString() == selectedRoaster}"></option>
+            </select>
+        </p>
+        <button type="submit">Сохранить</button>
+        <a th:href="@{/coffee-sorts}">Отмена</a>
+    </form>
+</main>
+</body>
+</html>
