@@ -4,13 +4,13 @@
 
 Нужна база PostgreSQL `coffee_catalog` с владельцем `coffee_app`. Для пустой базы задать `PGCLIENTENCODING` со значением `UTF8` и запустить `psql -h localhost -U coffee_app -d coffee_catalog -f db/init.sql`.
 
-Положить [JDBC-драйвер PostgreSQL](https://jdbc.postgresql.org/download/) в `glassfish/domains/domain1/lib` и запустить домен командой `asadmin start-domain domain1`. Если домен уже работает, перезапустить его.
+Положить JDBC-драйвер PostgreSQL в `glassfish/domains/domain1/lib` и запустить домен командой `asadmin start-domain domain1`.
 
-В [консоли GlassFish](http://localhost:4848) создать пул `CoffeeCatalogPool` типа `javax.sql.DataSource` с классом `org.postgresql.ds.PGSimpleDataSource`.
+В консоли GlassFish создать пул `CoffeeCatalogPool` типа `javax.sql.DataSource` с классом `org.postgresql.ds.PGSimpleDataSource`.
 
-- `serverName` и `portNumber` - `localhost` и `5432`.
-- `databaseName` - `coffee_catalog`.
-- `user` и `password` - `coffee_app` и пароль этой роли.
+- `serverName` и `portNumber` - `localhost` и `5432`
+- `databaseName` - `coffee_catalog`
+- `user` и `password` - `coffee_app` и пароль этой роли
 
 Нажать Ping в настройках пула. В JDBC Resources добавить `jdbc/CoffeeCatalog` и выбрать этот пул.
 
