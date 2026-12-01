@@ -17,11 +17,8 @@
 SELECT * FROM catalog_audit ORDER BY id DESC;
 ```
 
-<details>
 <summary>Скриншоты проверки</summary>
 
 ![Письмо о низком остатке в Mailpit](screenshots/mailpit.png)
 
 ![Записи о тестовом сорте в PostgreSQL](screenshots/audit.png)
-
-</details>
