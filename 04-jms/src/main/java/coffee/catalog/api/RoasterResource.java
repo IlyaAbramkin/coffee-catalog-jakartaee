@@ -36,7 +36,10 @@ public class RoasterResource {
     public Response find(@PathParam("id") Long id) {
         Roaster roaster = service.find(id);
         if (roaster == null) {
-            return ApiError.response(Response.Status.NOT_FOUND, NOT_FOUND);
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(NOT_FOUND)
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.ok(roaster).build();
     }
@@ -44,13 +47,19 @@ public class RoasterResource {
     @POST
     public Response create(Roaster roaster, @Context UriInfo uriInfo) {
         if (roaster == null) {
-            return ApiError.response(Response.Status.BAD_REQUEST, "Передайте данные обжарщика.");
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Передайте данные обжарщика.")
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         roaster.setId(null);
         try {
             service.save(roaster);
         } catch (CatalogException e) {
-            return ApiError.response(Response.Status.BAD_REQUEST, e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(e.getMessage())
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.created(uriInfo.getAbsolutePathBuilder().path(roaster.getId().toString()).build())
                 .entity(roaster)
@@ -61,16 +70,25 @@ public class RoasterResource {
     @Path("/{id}")
     public Response update(@PathParam("id") Long id, Roaster roaster) {
         if (service.find(id) == null) {
-            return ApiError.response(Response.Status.NOT_FOUND, NOT_FOUND);
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(NOT_FOUND)
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         if (roaster == null) {
-            return ApiError.response(Response.Status.BAD_REQUEST, "Передайте данные обжарщика.");
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Передайте данные обжарщика.")
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         roaster.setId(id);
         try {
             service.save(roaster);
         } catch (CatalogException e) {
-            return ApiError.response(Response.Status.BAD_REQUEST, e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(e.getMessage())
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.ok(roaster).build();
     }
@@ -82,9 +100,15 @@ public class RoasterResource {
             service.delete(id);
         } catch (CatalogException e) {
             if (service.find(id) == null) {
-                return ApiError.response(Response.Status.NOT_FOUND, NOT_FOUND);
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity(NOT_FOUND)
+                        .type(MediaType.TEXT_PLAIN_TYPE)
+                        .build();
             }
-            return ApiError.response(Response.Status.CONFLICT, e.getMessage());
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(e.getMessage())
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.noContent().build();
     }

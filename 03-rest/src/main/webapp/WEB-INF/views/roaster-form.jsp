@@ -13,39 +13,37 @@
 </head>
 <body>
 <%@ include file="navigation.jspf" %>
-<main>
-    <h1>${title}</h1>
-    <c:if test="${not empty error}">
-        <p class="error"><c:out value="${error}"/></p>
+<h1>${title}</h1>
+<c:if test="${not empty error}">
+    <p class="error"><c:out value="${error}"/></p>
+</c:if>
+<form method="post" action="${roastersUrl}">
+    <input type="hidden" name="action" value="save">
+    <c:if test="${not empty roaster.id}">
+        <input type="hidden" name="id" value="${roaster.id}">
     </c:if>
-    <form method="post" action="${roastersUrl}">
-        <input type="hidden" name="action" value="save">
-        <c:if test="${not empty roaster.id}">
-            <input type="hidden" name="id" value="${roaster.id}">
-        </c:if>
-        <p class="field">
-            <label for="name">Название</label>
-            <input id="name" name="name" required maxlength="120"
-                   value="<c:out value="${submitted ? param.name : roaster.name}"/>">
-        </p>
-        <p class="field">
-            <label for="city">Город</label>
-            <input id="city" name="city" required maxlength="120"
-                   value="<c:out value="${submitted ? param.city : roaster.city}"/>">
-        </p>
-        <p class="field">
-            <label for="country">Страна</label>
-            <input id="country" name="country" required maxlength="120"
-                   value="<c:out value="${submitted ? param.country : roaster.country}"/>">
-        </p>
-        <p class="field">
-            <label for="foundedYear">Год основания</label>
-            <input id="foundedYear" name="foundedYear" type="number" min="1" max="9999" required
-                   value="<c:out value="${submitted ? param.foundedYear : roaster.foundedYear}"/>">
-        </p>
-        <button type="submit">Сохранить</button>
-        <a href="${roastersUrl}">Отмена</a>
-    </form>
-</main>
+    <p>
+        <label for="name">Название</label>
+        <input id="name" name="name" required maxlength="120"
+               value="<c:out value="${submitted ? param.name : roaster.name}"/>">
+    </p>
+    <p>
+        <label for="city">Город</label>
+        <input id="city" name="city" required maxlength="120"
+               value="<c:out value="${submitted ? param.city : roaster.city}"/>">
+    </p>
+    <p>
+        <label for="country">Страна</label>
+        <input id="country" name="country" required maxlength="120"
+               value="<c:out value="${submitted ? param.country : roaster.country}"/>">
+    </p>
+    <p>
+        <label for="foundedYear">Год основания</label>
+        <input id="foundedYear" name="foundedYear" type="number" min="1" max="9999" required
+               value="<c:out value="${submitted ? param.foundedYear : roaster.foundedYear}"/>">
+    </p>
+    <button type="submit">Сохранить</button>
+    <a href="${roastersUrl}">Отмена</a>
+</form>
 </body>
 </html>

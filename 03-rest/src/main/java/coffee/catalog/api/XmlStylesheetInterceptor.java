@@ -1,7 +1,7 @@
 package coffee.catalog.api;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.ws.rs.core.Context;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.ext.Provider;
@@ -11,17 +11,15 @@ import jakarta.ws.rs.ext.WriterInterceptorContext;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 
 @Provider
 public class XmlStylesheetInterceptor implements WriterInterceptor {
-    @Context
-    private HttpServletRequest request;
+    private static final String STYLESHEET =
+            "<?xml-stylesheet type=\"text/xsl\" href=\"/coffee-catalog-rest/catalog.xsl\"?>\n";
 
     @Override
     public void aroundWriteTo(WriterInterceptorContext context) throws IOException {
-        MediaType mediaType = context.getMediaType();
-        if (mediaType == null || !"xml".equals(mediaType.getSubtype())) {
+        if (!MediaType.APPLICATION_XML_TYPE.isCompatible(context.getMediaType())) {
             context.proceed();
             return;
         }
@@ -39,14 +37,12 @@ public class XmlStylesheetInterceptor implements WriterInterceptor {
             return;
         }
 
-        String xml = buffer.toString(StandardCharsets.UTF_8);
-        int declarationEnd = xml.startsWith("<?xml ") ? xml.indexOf("?>") + 2 : 0;
-        String stylesheet = request.getContextPath().replace("&", "%26") + "/catalog.xsl";
-        String instruction = "<?xml-stylesheet type=\"text/xsl\" href=\"" + stylesheet + "\"?>\n";
-        String declaration = declarationEnd == 0 ? "" : xml.substring(0, declarationEnd) + "\n";
-        String body = declaration + instruction + xml.substring(declarationEnd);
-
+        String xml = buffer.toString(UTF_8);
+        int start = xml.startsWith("<?xml ") ? xml.indexOf("?>") + 2 : 0;
         context.getHeaders().remove(HttpHeaders.CONTENT_LENGTH);
-        response.write(body.getBytes(StandardCharsets.UTF_8));
+        if (start > 0) {
+            response.write((xml.substring(0, start) + "\n").getBytes(UTF_8));
+        }
+        response.write((STYLESHEET + xml.substring(start)).getBytes(UTF_8));
     }
 }

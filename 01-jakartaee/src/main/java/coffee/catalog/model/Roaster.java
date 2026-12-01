@@ -14,16 +14,11 @@ public class Roaster {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 120)
     private String name;
-
-    @Column(nullable = false, length = 120)
     private String city;
-
-    @Column(nullable = false, length = 120)
     private String country;
 
-    @Column(name = "founded_year", nullable = false)
+    @Column(name = "founded_year")
     private int foundedYear;
 
     public Long getId() {

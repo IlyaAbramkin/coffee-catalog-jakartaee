@@ -50,7 +50,10 @@ public class CoffeeSortResource {
     public Response find(@PathParam("id") Long id) {
         CoffeeSort sort = service.find(id);
         if (sort == null) {
-            return ApiError.response(Response.Status.NOT_FOUND, NOT_FOUND);
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(NOT_FOUND)
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.ok(sort).build();
     }
@@ -58,13 +61,19 @@ public class CoffeeSortResource {
     @POST
     public Response create(CoffeeSort sort, @Context UriInfo uriInfo) {
         if (sort == null) {
-            return ApiError.response(Response.Status.BAD_REQUEST, "Передайте данные сорта кофе.");
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Передайте данные сорта кофе.")
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         sort.setId(null);
         try {
             service.save(sort);
         } catch (CatalogException e) {
-            return ApiError.response(Response.Status.BAD_REQUEST, e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(e.getMessage())
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.created(uriInfo.getAbsolutePathBuilder().path(sort.getId().toString()).build())
                 .entity(sort)
@@ -75,16 +84,25 @@ public class CoffeeSortResource {
     @Path("/{id}")
     public Response update(@PathParam("id") Long id, CoffeeSort sort) {
         if (service.find(id) == null) {
-            return ApiError.response(Response.Status.NOT_FOUND, NOT_FOUND);
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(NOT_FOUND)
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         if (sort == null) {
-            return ApiError.response(Response.Status.BAD_REQUEST, "Передайте данные сорта кофе.");
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Передайте данные сорта кофе.")
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         sort.setId(id);
         try {
             service.save(sort);
         } catch (CatalogException e) {
-            return ApiError.response(Response.Status.BAD_REQUEST, e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(e.getMessage())
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.ok(sort).build();
     }
@@ -95,7 +113,10 @@ public class CoffeeSortResource {
         try {
             service.delete(id);
         } catch (CatalogException e) {
-            return ApiError.response(Response.Status.NOT_FOUND, e.getMessage());
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(e.getMessage())
+                    .type(MediaType.TEXT_PLAIN_TYPE)
+                    .build();
         }
         return Response.noContent().build();
     }

@@ -24,24 +24,20 @@ public class CoffeeSort {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 120)
     private String name;
 
-    @Column(name = "origin_region", nullable = false, length = 120)
+    @Column(name = "origin_region")
     private String originRegion;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "roast_level", nullable = false, length = 10)
+    @Column(name = "roast_level")
     private RoastLevel roastLevel;
 
-    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
-
-    @Column(nullable = false)
     private int stock;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "roaster_id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "roaster_id")
     private Roaster roaster;
 
     public Long getId() {
