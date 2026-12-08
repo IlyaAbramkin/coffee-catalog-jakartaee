@@ -2,8 +2,9 @@ package coffee.catalog.web;
 
 import coffee.catalog.model.CoffeeSort;
 import coffee.catalog.model.RoastLevel;
-import coffee.catalog.model.Roaster;
+import coffee.catalog.service.CatalogConflictException;
 import coffee.catalog.service.CatalogException;
+import coffee.catalog.service.CatalogFieldException;
 import coffee.catalog.service.CoffeeSortService;
 import coffee.catalog.service.RoasterService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,10 +30,9 @@ public class CoffeeSortController {
         this.roasterService = roasterService;
     }
 
-    @InitBinder("coffeeSort")
+    @InitBinder("coffeeSortForm")
     public void bindCoffeeSort(WebDataBinder binder) {
-        binder.setAllowedFields("id", "name", "originRegion", "roastLevel", "price", "stock");
-        binder.setRequiredFields("stock");
+        binder.setAllowedFields("id", "version", "name", "originRegion", "roastLevel", "price", "stock", "roasterId");
     }
 
     @GetMapping("/")
@@ -48,8 +48,8 @@ public class CoffeeSortController {
 
     @GetMapping(value = "/coffee-sorts", params = "action=add")
     public String add(Model model) {
-        model.addAttribute("coffeeSort", new CoffeeSort());
-        return form(model, "");
+        model.addAttribute("coffeeSortForm", new CoffeeSortForm());
+        return form(model);
     }
 
     @GetMapping(value = "/coffee-sorts", params = "action=edit")
@@ -58,33 +58,35 @@ public class CoffeeSortController {
         if (coffeeSort == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        model.addAttribute("coffeeSort", coffeeSort);
-        return form(model, coffeeSort.getRoaster().getId().toString());
+        model.addAttribute("coffeeSortForm", CoffeeSortForm.from(coffeeSort));
+        return form(model);
     }
 
     @PostMapping(value = "/coffee-sorts", params = "action=save")
-    public String save(@ModelAttribute("coffeeSort") CoffeeSort coffeeSort, BindingResult binding,
-                       @RequestParam(name = "roasterId", defaultValue = "") String roasterId,
+    public String save(@ModelAttribute("coffeeSortForm") CoffeeSortForm submittedForm, BindingResult binding,
                        Model model, HttpServletResponse response) {
-        String error;
-        if (binding.hasErrors()) {
-            error = "Проверьте степень обжарки, цену и остаток.";
-        } else {
+        if (submittedForm.getStock() == null && !binding.hasFieldErrors("stock")) {
+            binding.rejectValue("stock", "required", "Укажите остаток на складе.");
+        }
+        if (submittedForm.getId() == null && submittedForm.getVersion() != null && !binding.hasFieldErrors("id")) {
+            binding.rejectValue("id", "required", "Некорректный идентификатор записи. Откройте форму заново.");
+        }
+
+        int status = HttpServletResponse.SC_BAD_REQUEST;
+        if (!binding.hasErrors()) {
             try {
-                Roaster roaster = new Roaster();
-                roaster.setId(Long.valueOf(roasterId));
-                coffeeSort.setRoaster(roaster);
-                service.save(coffeeSort);
+                service.save(submittedForm.toCoffeeSort(), submittedForm.getRoasterId(), submittedForm.getVersion());
                 return "redirect:/coffee-sorts";
-            } catch (NumberFormatException e) {
-                error = "Выберите обжарщика из списка.";
-            } catch (CatalogException e) {
-                error = e.getMessage();
+            } catch (CatalogConflictException e) {
+                status = HttpServletResponse.SC_CONFLICT;
+                model.addAttribute("error", e.getMessage());
+                model.addAttribute("editConflict", true);
+            } catch (CatalogFieldException e) {
+                binding.rejectValue(e.getField(), "invalid", e.getMessage());
             }
         }
-        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-        model.addAttribute("error", error);
-        return form(model, roasterId);
+        response.setStatus(status);
+        return form(model);
     }
 
     @PostMapping(value = "/coffee-sorts", params = "action=delete")
@@ -99,10 +101,9 @@ public class CoffeeSortController {
         }
     }
 
-    private String form(Model model, String roasterId) {
+    private String form(Model model) {
         model.addAttribute("roasters", roasterService.findAll());
         model.addAttribute("roastLevels", RoastLevel.values());
-        model.addAttribute("selectedRoaster", roasterId);
         return "coffee-sort-form";
     }
 }

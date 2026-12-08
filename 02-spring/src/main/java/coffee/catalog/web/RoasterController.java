@@ -1,7 +1,9 @@
 package coffee.catalog.web;
 
 import coffee.catalog.model.Roaster;
+import coffee.catalog.service.CatalogConflictException;
 import coffee.catalog.service.CatalogException;
+import coffee.catalog.service.CatalogFieldException;
 import coffee.catalog.service.RoasterService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
@@ -24,9 +26,9 @@ public class RoasterController {
         this.service = service;
     }
 
-    @InitBinder("roaster")
+    @InitBinder("roasterForm")
     public void bindRoaster(WebDataBinder binder) {
-        binder.setAllowedFields("id", "name", "city", "country", "foundedYear");
+        binder.setAllowedFields("id", "version", "name", "city", "country", "foundedYear");
     }
 
     @GetMapping(value = "/roasters", params = "!action")
@@ -37,7 +39,7 @@ public class RoasterController {
 
     @GetMapping(value = "/roasters", params = "action=add")
     public String add(Model model) {
-        model.addAttribute("roaster", new Roaster());
+        model.addAttribute("roasterForm", new RoasterForm());
         return "roaster-form";
     }
 
@@ -47,26 +49,34 @@ public class RoasterController {
         if (roaster == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        model.addAttribute("roaster", roaster);
+        model.addAttribute("roasterForm", RoasterForm.from(roaster));
         return "roaster-form";
     }
 
     @PostMapping(value = "/roasters", params = "action=save")
-    public String save(@ModelAttribute("roaster") Roaster roaster, BindingResult binding,
+    public String save(@ModelAttribute("roasterForm") RoasterForm form, BindingResult binding,
                        Model model, HttpServletResponse response) {
-        String error;
-        if (binding.hasErrors()) {
-            error = "Проверьте год основания.";
-        } else {
+        if (form.getFoundedYear() == null && !binding.hasFieldErrors("foundedYear")) {
+            binding.rejectValue("foundedYear", "required", "Укажите год основания.");
+        }
+        if (form.getId() == null && form.getVersion() != null && !binding.hasFieldErrors("id")) {
+            binding.rejectValue("id", "required", "Некорректный идентификатор записи. Откройте форму заново.");
+        }
+
+        int status = HttpServletResponse.SC_BAD_REQUEST;
+        if (!binding.hasErrors()) {
             try {
-                service.save(roaster);
+                service.save(form.toRoaster(), form.getVersion());
                 return "redirect:/roasters";
-            } catch (CatalogException e) {
-                error = e.getMessage();
+            } catch (CatalogConflictException e) {
+                status = HttpServletResponse.SC_CONFLICT;
+                model.addAttribute("error", e.getMessage());
+                model.addAttribute("editConflict", true);
+            } catch (CatalogFieldException e) {
+                binding.rejectValue(e.getField(), "invalid", e.getMessage());
             }
         }
-        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-        model.addAttribute("error", error);
+        response.setStatus(status);
         return "roaster-form";
     }
 

@@ -6,6 +6,7 @@ services:
     build: .
     init: true
     environment:
+      SERVER_ADDRESS: 0.0.0.0
       COFFEE_DB_URL: jdbc:postgresql://postgres:5432/coffee_catalog_spring
       COFFEE_DB_USER: coffee_app
       COFFEE_DB_PASSWORD: ${COFFEE_DB_PASSWORD:-coffee-db-local}
